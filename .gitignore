@@ -1,0 +1,18 @@
+# Local build output
+/build/
+/art/*.mask
+/art/*.exe
+*.dll
+*.pdb
+*.exe
+*.cache
+*.log
+*.csv
+__pycache__/
+Settings.json*
+backup-*/
+cache-*/
+/stage/
+/verify/
+/tests/
+TestSettings.cs

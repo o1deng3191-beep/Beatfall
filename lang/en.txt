@@ -1,0 +1,224 @@
+# 落拍 · Beatfall
+视觉风格	Visual style
+飞白	Ink
+冰焰	Ice & Fire
+经典	Classic
+按键时轨道背景闪烁	Flash lane on key press
+轨道闪烁强度	Lane flash strength
+轨道闪烁时长 (ms)	Lane flash duration (ms)
+命中时落墨	Ink on hit
+冰焰视觉（关闭恢复经典）	Ice & Fire visuals (off for classic)
+击中轨道光效	Hit lighting
+击打光效强度	Impact intensity
+连击面板缩放	Combo panel scale
+落拍 · Beatfall  ·  3.7.4  /  老家伙易大山	落拍 · Beatfall  ·  3.7.4  /  老家伙易大山
+LaneReader 三改版  ·  支持 4K、6K、8K 自动判轨、手序规划与下落显示	LaneReader third revision  /  4K, 6K and 8K detection, fingering and falling notes
+版本沿革	Credits
+第一版  ·  下落读谱框架与随机排键	First version: falling notes and random assignments
+第二版  ·  指法设计与排键逻辑	Second version: fingering and lane assignment logic
+三改  ·  新增 6K 和 8K，扩展指法，修复排键问题，加入实验性显示功能。	Third revision: 6K and 8K, more fingerings, fixes and experimental display options.
+三改主页	Creator
+第一版作者	Original creator
+第二版视频	Second version
+原项目	Original project
+⚠ 检测到原版 LaneReader (4K) 仍在启用，建议停用原版以避免双层画面重叠：	Warning: Original LaneReader (4K) is also active. Disable it to avoid double overlays:
+一键停用原版显示	Disable Original
+叠加层状态: 	Overlay status: 
+已读到谱面	Chart ready
+语言 / Language	Language / 语言
+(lang\ 里的 .txt 文件都会出现在这里)	(every .txt in lang\ shows up here)
+
+# ---- sections ----
+轨数模式（4K / 6K / 8K）	Key Mode (4K / 6K / 8K)
+排键（手序）	Fingering
+显示	Display
+布局	Layout
+外观 / 颜色	Look / colours
+轨道	Lanes
+音符	Notes
+判定线 / 判定框	Judge line / box
+小节线	Beat lines
+长按（hold）	Holds
+对齐	Sync
+实验性	Experimental
+娱乐	Fun
+其它	Misc
+
+# ---- multi-key ----
+轨数选择	Lane count mode
+自动 (4K / 6K / 8K)	Auto (4K / 6K / 8K)
+固定 4K	Fixed 4K
+固定 6K	Fixed 6K
+固定 8K	Fixed 8K
+局内切轨快捷键	In-game mode hotkey
+关闭	Off
+局内一键循环切换：自动 -> 4K -> 6K -> 8K	Cycles in-game: Auto -> 4K -> 6K -> 8K
+轨数模式: 	Key Mode: 
+升轨最少高密段数	Min dense bursts to upgrade
+自动模式直接联动下方「4指轮指上限 BPM」与「6指轮指上限 BPM」判断整谱所需最高轨数。	Auto mode uses the 4K and 6K roll BPM limits below to choose 4K, 6K or 8K for the chart.
+6K/8K 自动缩放轨道宽度	Auto-scale lane width in 6K/8K
+左右手中线额外间距 (px)	Center hand split gap (px)
+显示左右手中线分隔线	Show center hand divider
+中线分隔线	Center divider
+当前轨道键位排列: 	Current lane order: 
+一键键位标签预设	Key label presets
+标准 (ASDF / JKL;)	Standard (ASDF / JKL;)
+JKV键位 (123R / O-=BS)	JKV Layout (123R / O-=BS)
+高阶8指 (Tab12E / P=BS\)	ADOFAI 8K (Tab12E / P=BS\)
+4K 标签 (空格分隔)	4K labels (space-separated)
+6K 标签 (空格分隔)	6K labels (space-separated)
+8K 标签 (空格分隔)	8K labels (space-separated)
+
+# ---- fingering ----
+当前生效轨数: 	Active lanes: 
+排键摘要: 	Plan summary: 
+手法	Method
+Jipper 正统指法 (推荐)	Jipper Main/Sub Fingering (Recommended)
+时间重置法 v2	Time Reset v2
+拆手序 v2（支持变速）	Hand Split v2 (Tempo-aware)
+AdoFalling 流式 v2	AdoFalling Stream v2
+刷新手序	Refresh fingering
+· v2.8 开启自动降维时，接近双指上限的等速单音长串保持双食指交替。	- v2.8 With downshift on, steady streams near the two-key limit stay on both index fingers.
+  超过上限时按轮指方向分组。双押、长按与短三连分开处理。	  Faster rolls follow your direction. Chords, holds and short triplets are handled separately.
+Sharky/拍子优先(推荐)	Sharky / Beat-First (Rec.)
+· 拍子优先 · 惯用手正统指法（v2.5）：以音乐拍点为第一优先级，正拍/小节强拍优先锚定惯用手；	- Beat-First Dominant-Hand System (v2.5): musical beats come first, anchoring downbeats to your dominant hand;
+  内置三连音(JK-F)、马蹄附点(主手稳拍/单手二连)、五连(3+2)、整拍切分与 4 主指双押核心解法。	  with built-in solvers for triplets (JK-F), gallops, 5-tuplets (3+2), beat-aligned rolls, and main-4 chords.
+· 时间重置法 v2：支持高K下按局部 BPM 降维、惯用手正拍重置与单手双押。	- Time Reset v2: supports low-K downshift, dominant-hand downbeat reset, and single-hand chords.
+惯用手	Dominant hand
+● 右手 (推荐)	* Right Hand (Recommended)
+○ 右手 (推荐)	o Right Hand (Recommended)
+● 左手 (镜像)	* Left Hand (Mirrored)
+○ 左手 (镜像)	o Left Hand (Mirrored)
+拍子优先（重拍/整拍锚定惯用手）	Beat Priority (Anchor Downbeats to Dominant Hand)
+人性化解法预设	Pattern Preset
+拍子优先·主手锚定	Beat-First Anchor
+Jipper 纯净对称	Jipper Symmetric
+强拍极简稳拍	Strict Downbeat
+三连音解法	Triplet Pattern
+拍头锚定 (JK-F / 极速升3+3，推荐)	Beat-Head Anchor (JK-F / Fast 3+3, Rec.)
+拍头锚定 (FD-J / 极速升3+3，推荐)	Beat-Head Anchor (FD-J / Fast 3+3, Rec.)
+对称轮指 (3+3 单手三指轮)	Symmetric 3+3 Hand Roll
+双指交互硬抗 (J-F-J / F-J-F)	2-Finger Alternation (J-F-J)
+马蹄 / 附点解法	Gallop / Dotted Pattern
+右手稳拍 + 极短二连单手切 (推荐)	Right Anchor + Micro 2-Roll (Rec.)
+左手稳拍 + 极短二连单手切 (推荐)	Left Anchor + Micro 2-Roll (Rec.)
+纯左右交替 (J <-> F)	Pure Alternation (J <-> F)
+· Jipper 正统指法（4主指基底 + 副指纯轮指缓冲）：中间 4 主指(DF|JK)包揽全部交互、常规轮指与 100% 双押/三押/四押；	- Jipper Main/Sub System: Main 4 fingers (DF|JK) handle all alternation, normal rolls, and 100% of 2/3/4-note chords;
+  外侧 4 副指(AS|L;)绝不接双押，短促 32分切分仅借无名指(L->K->J)，长串极速大瀑布才解锁全部 8 指外轮。	  outer 4 sub-fingers (AS|L;) never take double-chords, ring fingers buffer short 32nd corners, and pinkies only unlock on long ultra-fast streams.
+· 时间重置法 v2：支持高K下按局部 BPM 降维与右手单手双押。	- Time Reset v2: supports low-K downshift by local BPM and single-hand JK chords.
+· 拆手序 v2（基于 ReADOFAIMacro 升级）：支持按节拍切窗、跟随变速及高K低速降维。	- Hand Split v2: beat-windowed, tracks tempo changes, and downshifts to low-K on slower sections.
+· AdoFalling 流式 v2：慢速左右食指交替，高速沿全部轨道顺次楼梯滚指。	- AdoFalling Stream v2: index alternation on slow notes, staircase rolls on fast bursts.
+高K模式下未达速度自动降维用低K手法	Auto-downshift to low-K techniques in 6K/8K
+开启后：即使选 8K，在 640 BPM 直道也严格用 J/F 左右 2指交互，在慢中速双押梯子也用右手 JK 单手双押。	When on: even in 8K, 640 BPM straights use 2-finger J/F alternation and mid-speed double ladders use right-hand JK.
+伪双押合并窗口 (毫秒)	Pseudo-chord merge window (ms)
+单手双押上限 BPM (超限改左右手交替)	Single-hand JK chord limit (BPM)
+1指单点上限 BPM (超限改2指交互)	1-finger J tap limit (BPM)
+2指硬抗上限 BPM (超限升4指轮指)	2-finger J/F alt limit (BPM -> 4K roll)
+4指轮指上限 BPM (超限升6指轮指)	4-finger roll limit (BPM -> 6K roll)
+6指轮指上限 BPM (超限升8指轮指)	6-finger roll limit (BPM -> 8K roll)
+主手重置间隔 (毫秒)	Main-hand reset (ms)
+跟随谱面变速（局部 BPM）	Follow chart tempo changes (local BPM)
+最大硬抗 BPM	Hard-resist limit (BPM)
+轮指方向	Roll direction
+外轮	Outer roll
+内轮	Inner roll
+轮指窗口 (毫秒)	Roll window (ms)
+
+# ---- display & layout & colours ----
+显示叠加层	Show the overlay
+键位标签	Key labels
+判定框	Judge boxes
+打击弹跳	Strike bounce
+音符边框	Note border
+边框粗细 (px)	Border thickness (px)
+显示帧数 (判定线下方)	Frame counter (under judge line)
+全屏纯色背景（挡住游戏画面）	Solid full-screen background
+背景色	Background colour
+用自定义音符图片	Use a custom note image
+图片路径	Image path
+重新加载	Reload
+保持宽高比	Keep the aspect ratio
+状态: 	Status: 
+长按线条用自定义图片	Use a custom image for hold bars
+长按图片路径	Hold image path
+重复间隔 (拍, 0=整条一张)	Repeat every (beats, 0 = single stretch)
+下落速度 (px/秒 @1080p)	Fall speed (px/s at 1080p)
+音符高度 (px)	Note height (px)
+基准轨道宽度 (px, 4K)	Base lane width (px, at 4K)
+轨道间距 (px)	Lane gap (px)
+判定线高度 (0~1)	Judge line height (0~1)
+显示判定线	Show the judge line
+判定线横跨全屏	Judge line spans the screen
+判定线长度 (% 屏宽)	Judge line length (% of screen width)
+水平偏移 (px)	Horizontal offset (px)
+轨道长度 (px, 0=自动到屏幕顶)	Lane length (px, 0 = up to screen top)
+轨道背景透明度	Lane background opacity
+整体旋转 (度)	Rotation (degrees)
+主题（一键套用，支持 8 指色彩层次）:	Themes (one click, 8-finger gradient aware):
+经典 冰蓝烈焰（多指层次）	Classic Ice/Fire (8-finger gradient)
+亮底黑线	Light background, black line
+霓虹 紫青	Neon purple/cyan
+黄金 黑底	Gold on black
+多轨彩虹	Multi-lane rainbow
+极简 纯白	Minimal white
+纯黑底 经典白线	Pure black, classic white line
+各轨单独	Per lane
+全轨统一	All lanes
+轨道底色	Lane fill
+轨道底色总透明度	Lane fill opacity
+轨道边框	Lane edge
+轨道边框色	Lane edge colour
+底色	fill
+边框	edge
+音符边框色	Note border colour
+判定线	Judge line
+帧数文字	Frame text
+细线（每拍）	Thin line (every beat)
+粗线（每小节）	Thick line (every bar)
+线总透明度	Line opacity
+线透明度	Line opacity
+长按线条	Hold bar
+长按线条色	Hold bar colour
+长按	hold
+线条粗细（轨道宽的比例）	Bar thickness (fraction of lane width)
+显示小节线	Show beat lines
+每小节拍数 (3=3/4, 4=4/4)	Beats per bar (3 = 3/4, 4 = 4/4)
+小节起点偏移 (拍)	Bar phase (beats)
+细线粗细 (px)	Thin line thickness (px)
+粗线粗细 (px)	Thick line thickness (px)
+横跨全屏	Span the screen
+时间偏移 (秒)	Time offset (s)
+只影响叠加层显示，不动游戏判定。	Affects the overlay only, never the game's judgement.
+3D 轨道（灭点在轨道顶端）	3D lanes (vanishing point at top)
+透视强度	Perspective strength
+长按（hold）支持	Hold support
+平滑下落（重影拖尾）	Smooth falling (ghost trail)
+拖尾层数	Trail layers
+拖尾长度 (毫秒)	Trail length (ms)
+拖尾浓度	Trail strength
+补帧（叠加前后帧）	Frame blending
+前后帧透明度	Ghost opacity
+前后帧间隔 (帧)	Ghost spacing (frames)
+轨道乱飞	Lanes flying about
+乱飞幅度 (px)	Wander amplitude (px)
+乱飞速度	Wander speed
+轨道持续旋转	Lanes spinning
+旋转速度 (度/秒)	Spin speed (deg/s)
+多花瓣（轨道环绕展开）	Multi-petals (radial lanes)
+显示/隐藏切换键: 	Toggle overlay key: 
+输出诊断日志	Diagnostic log
+恢复默认	Load defaults
+保存	Save
+开	On
+关	Off
+改动即时生效；「保存」写进 Settings.json，关面板时 UMM 也会自动保存。	Changes take effect at once; "Save" writes Settings.json, and UMM auto-saves on close.
+
+由内向外	Index first
+由外向内	Outer finger first
+
+4K 短二连换手轮指	4K alternating two-note rolls
+4K 使用 3.4.3 手序	4K uses 3.4.3 fingering
+6K / 8K 使用 3.4.1 手序，短二连设置仅对 4K 生效。	6K / 8K use 3.4.1 fingering. Two-note roll settings only affect 4K.
+保守	Conservative
+自适应	Adaptive
+连续三组以上的超限短二连，每组同手轮指，组间换手。保留原落点。自适应允许更大节奏偏差。	Roll each fast pair with one hand and switch hands between pairs. Original timing is preserved. Adaptive allows more variation.

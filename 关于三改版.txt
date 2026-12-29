@@ -1,0 +1,14 @@
+落拍 · Beatfall  ·  3.7.4  /  老家伙易大山
+LaneReader 三改版  ·  支持 4K、6K、8K 自动判轨、手序规划与下落显示
+
+第一版  ·  下落读谱框架与随机排键
+第二版  ·  指法设计与排键逻辑
+三改  ·  新增 6K 和 8K，扩展指法，修复排键问题，加入实验性显示功能。
+
+原项目 LaneReader / fallingCB
+三改主页  https://space.bilibili.com/372127245
+第一版作者  https://space.bilibili.com/1131023910
+第二版视频  https://www.bilibili.com/video/BV1j6pE6MEAd/
+原项目  https://github.com/fallingCB/LaneReader
+
+为兼容既有配置，安装目录和内部 ID 仍为 LaneReaderV2。旧版说明仅供参考。
