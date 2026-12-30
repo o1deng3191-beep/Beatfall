@@ -445,6 +445,8 @@ namespace LaneReaderV2
                     // The snapshot predates this switch. Keep the current
                     // optional inversion preference when reapplying the preset.
                     next.PlannerRevision=Cfg.PlannerRevision;
+                    next.ConfigVersion=Cfg.ConfigVersion;
+                    next.SweepDirection=Cfg.SweepDirection;
                     next.StageVisuals=Cfg.StageVisuals;
                     next.InkWash=Cfg.InkWash;
                     next.LaneKeyFlash=Cfg.LaneKeyFlash;

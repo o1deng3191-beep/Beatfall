@@ -14,7 +14,7 @@ namespace LaneReaderV2 {
                 if(Math.Abs(t[pos[k]]-t[pos[0]]-(seconds[k]-seconds[0]))>.003)return false;
             return true;
         }
-        static int Merge(IList<Note> n,double[] t,int lanes,Settings c,bool preserve){
+        static int Merge(IList<Note> n,double[] t,int lanes,Settings c,bool preserve,bool complete){
             double cap=Math.Min(10.5,c.MergeRollMs);
             // Disable both historical beat-snapping passes for ordinary charts.
             if(!preserve || !c.BeatPriority || cap<=0 || !ApprovedGrid(t))
@@ -22,6 +22,8 @@ namespace LaneReaderV2 {
             var reviewed=new List<Note>(n);
             DoublePressMerge.Apply(reviewed,Math.Min(16.0,c.MergeRollMs),c.HoldSupport,lanes,true,true);
             DoublePressMerge.Apply(n,cap,c.HoldSupport,lanes,true,false,true);
+            if(complete && c.TwoKeyAltMaxBpm>=640 && c.SingleTapMaxBpm>=320 &&
+               c.SingleHandChordMaxBpm>=640.0/3) RestoreFive(n,reviewed,t);
             int changes=0;
             for(int i=1;i<n.Count;i++){
                 // Three opening cells, late left accent, mixed snowflake and final bridge.
@@ -30,6 +32,30 @@ namespace LaneReaderV2 {
                 if(n[i].HitTime!=t[i])changes++;
             }
             return changes;
+        }
+
+        // Only accept a complete reviewed 4+4+3+3 phrase, never a lone
+        // half-step. The caller already verified the original timing grid.
+        static void RestoreFive(IList<Note> n,List<Note> reviewed,double[] t){
+            int[] offsets={0,5,10,14,18};
+            for(int a=2;a+20<t.Length;a++){
+                if(!reviewed[a+1].PulseAccent)continue;
+                double p=(t[a+18]-t[a])/14;
+                if(Math.Abs(p-.09375)>.0001)continue;
+                int k=0;bool ok=true;
+                for(int j=0;j<=20;j++){
+                    bool extra=k<5 && j==offsets[k]+1;
+                    int i=a+j;
+                    double expected=t[a]+(j-k-(extra ? .5 : 0))*p;
+                    if(Math.Abs(t[i]-expected)>.0003 || n[i].MidSpin || n[i].HoldSeconds>0 ||
+                        n[i].HitTime!=t[i] || reviewed[i].PulseAccent!=extra ||
+                        (extra && reviewed[i].HitTime!=t[i-1])){ok=false;break;}
+                    if(extra)k++;
+                }
+                if(!ok || k!=5 || n[a-1].HoldSeconds>0)continue;
+                foreach(int off in offsets)n[a+off+1]=reviewed[a+off+1];
+                a+=20;
+            }
         }
 
         // Six 5-note units with gaps s,s,2s,2s,2s, followed by a chain of
@@ -94,7 +120,7 @@ namespace LaneReaderV2 {
         }
 
         public static string Run(IList<Note> n,double[] t,int lanes,Settings c,bool preserve,bool normal,
-                                 out int merged,out int conflicts,out int tails,out int pairs,bool useGrid=false,bool localRuns=false,bool bridge=false,bool repeatAccents=false,bool lockPairs=false,bool pulsePairs=false,bool fixedPulse=false){
+                                 out int merged,out int conflicts,out int tails,out int pairs,bool useGrid=false,bool localRuns=false,bool bridge=false,bool repeatAccents=false,bool lockPairs=false,bool pulsePairs=false,bool fixedPulse=false,bool mixedPulse=false,bool stableEdges=false,bool completePhrases=false){
             merged=0;
             string grid=useGrid?PulseGrid.TryPlan(n,t,lanes,c,out merged):null;
             if(grid!=null){
@@ -104,9 +130,9 @@ namespace LaneReaderV2 {
                 SetSpacing(n,t);
                 return grid;
             }
-            merged=Merge(n,t,lanes,c,preserve);
+            merged=Merge(n,t,lanes,c,preserve,completePhrases);
             AdofaiNativePlanner.Assign(n,lanes,c.DownshiftLowKey,c.SingleTapMaxBpm,c.SingleHandChordMaxBpm,
-                c.TwoKeyAltMaxBpm,c.FourKeyRollMaxBpm,c.SixKeyRollMaxBpm,c.OuterRoll,c.HoldSupport,c);
+                c.TwoKeyAltMaxBpm,c.FourKeyRollMaxBpm,c.SixKeyRollMaxBpm,c.OuterRoll,c.HoldSupport,c,stableEdges);
             int patterns=FitFiveToSix(n,t,lanes,c);
             conflicts=DoublePressMerge.EnforceConstraints(n,lanes,c.HoldSupport,out tails);
             pairs=normal && lanes==4?RhythmPairs.Apply(n,t,lanes,c):0;
@@ -116,8 +142,11 @@ namespace LaneReaderV2 {
             if(lockPairs)HandPairs.Apply(n,lanes,c);
             int stable=pulsePairs?PulsePairs.Apply(n,t,lanes,c):0;
             int phrases=fixedPulse?FixedPulse.Apply(n,t,lanes,c):0;
+            int mixed=mixedPulse?MixedPulse.Apply(n,t,lanes,c):0;
+            merged+=mixed;
+            int finalCycle=completePhrases?FixedPulse.Finale(n,t,lanes,c):0;
             int doubles=SetSpacing(n,t);
-            return (fixedPulse?"v3.7.5 ":pulsePairs?"v3.7.4 ":lockPairs?"v3.7.3 ":repeatAccents?"v3.7.2 ":bridge?"v3.7.1 ":localRuns?"v3.7.0 ":useGrid?"v3.6.1 ":"v3.6.0 ")+lanes+"K | 同排附加音 "+doubles+" | 3+2 转 3+3 "+patterns+(stable>0?" | 定拍单双 "+stable:"")+(phrases>0?" | 固定拍头 "+phrases:"");
+            return (completePhrases?"v3.8.0 ":mixedPulse?"v3.7.8 ":fixedPulse?"v3.7.5 ":pulsePairs?"v3.7.4 ":lockPairs?"v3.7.3 ":repeatAccents?"v3.7.2 ":bridge?"v3.7.1 ":localRuns?"v3.7.0 ":useGrid?"v3.6.1 ":"v3.6.0 ")+lanes+"K | 同排附加音 "+doubles+" | 3+2 转 3+3 "+patterns+(stable>0?" | 定拍单双 "+stable:"")+(phrases>0?" | 固定拍头 "+phrases:"")+(mixed>0?" | 换手双押 "+mixed:"")+(finalCycle>0?" | 变奏收尾 "+finalCycle:"");
         }
         // The old 300 ms pop could paint three previous rows on the judgement
         // line. Both notes of a chord must fade together, before the next row.

@@ -11,7 +11,19 @@
 击中轨道光效	Hit lighting
 击打光效强度	Impact intensity
 连击面板缩放	Combo panel scale
-落拍 · Beatfall  ·  3.7.6  /  老家伙易大山	落拍 · Beatfall  ·  3.7.6  /  老家伙易大山
+落拍 · Beatfall  ·  3.9.0  /  老家伙易大山	落拍 · Beatfall  ·  3.9.0  /  老家伙易大山
+指法版本迭代	Fingering versions
+指法	Fingering
+上一个	Previous
+下一个	Next
+返回稳定版 3.8	Back to stable 3.8
+3.9 实验指法	3.9 Experimental
+按节奏挑选手序，优先保留指定解法	Ranks by rhythm and preserves confirmed patterns.
+3.9 · 参考高手指法，检查跨段同指连击	3.9 · Uses expert patterns and checks repeated fingers across phrases.
+重力指法	Gravity
+重力指法（开发中）	Gravity (in development)
+开发中的指法，在4k中比较稳定	In development, relatively stable in 4K
+重力指法 · 实验模式，单点优先食指，轮指整组靠拢	Gravity · Favors index fingers for singles and groups rolls together.
 LaneReader 三改版  ·  支持 4K、6K、8K 自动判轨、手序规划与下落显示	LaneReader third revision  /  4K, 6K and 8K detection, fingering and falling notes
 版本沿革	Credits
 第一版  ·  下落读谱框架与随机排键	First version: falling notes and random assignments

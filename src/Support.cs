@@ -368,6 +368,9 @@ namespace LaneReaderV2
             _instance = null;
         }
 
+        private void OnApplicationFocus(bool focused) { if(!focused)Plugin.DemoStop("失去游戏前台"); }
+        private void OnApplicationPause(bool paused) { if(paused)Plugin.DemoStop("应用暂停"); }
+        private void OnApplicationQuit() { Plugin.DemoStop("游戏退出"); }
         private void LateUpdate()
         {
             if (Plugin.HookTickFrame != Time.frameCount && !(Time.unscaledTime - Plugin.HookTickTime < HookTimeout))

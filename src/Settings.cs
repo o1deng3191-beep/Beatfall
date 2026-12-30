@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Reflection;
 using UnityEngine;
@@ -14,7 +14,7 @@ namespace LaneReaderV2
     {
         public bool Enabled = true;
         public int ToggleKey = 289; // F8
-        public int ConfigVersion = 15;
+        public int ConfigVersion = 19;
 
         // ---- v2.2 冰与火正统指法与多轨（4K/6K/8K）核心配置 ----
         /// <summary>
@@ -207,7 +207,8 @@ namespace LaneReaderV2
         public float MaxHardResistBpm = 760f;
         public float ResetMs = 170f;
         public float MergeRollMs = 18f;
-        public int PlannerRevision = 375;
+        public int PlannerRevision = 380;
+        public int SweepDirection = 0; // 0: follow OuterRoll, 1: left to right, 2: right to left
         public int RhythmPairMode = 1;
         public bool OuterRoll = true;
 
@@ -364,6 +365,17 @@ namespace LaneReaderV2
                 if(settings.ConfigVersion<15){
                     if(settings.PlannerRevision==374)settings.PlannerRevision=375;
                     settings.ConfigVersion=15;
+                }
+                if(settings.ConfigVersion<16){
+                    if(settings.PlannerRevision==375)settings.PlannerRevision=378;
+                    settings.ConfigVersion=16;
+                }
+                if(settings.ConfigVersion<19){
+                    // Keep the stable 3.8 planner as the default on upgrade.
+                    // Keep manual history and gravity selections intact.
+                    if(settings.PlannerRevision==378)
+                        settings.PlannerRevision=380;
+                    settings.ConfigVersion=19;
                 }
                 if(text.IndexOf("\"InvertedNoteOpacity\"",StringComparison.Ordinal)<0)
                     settings.InvertedNoteOpacity=1f;

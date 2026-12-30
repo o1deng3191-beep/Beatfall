@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 namespace LaneReaderV2 {
  public static partial class History {
@@ -11,8 +11,18 @@ namespace LaneReaderV2 {
       bool preserve=c.DownshiftLowKey && c.FingeringPreset!=1;
       pairs=0;
       switch(v){
-      case 375: case 374: case 373: case 372: case 371: case 370: case 361: case 360:
-        return PrecisePlan.Run(n,times,l,c,preserve,normal,out merged,out conflicts,out tails,out pairs,v>=361,v>=370,v>=371,v>=372,v>=373,v>=374,v==375);
+      case 400: case 390: case 380: case 378: case 375: case 374: case 373: case 372: case 371: case 370: case 361: case 360:
+        string result=PrecisePlan.Run(n,times,l,c,preserve,normal,out merged,out conflicts,out tails,out pairs,
+          useGrid:v>=361, localRuns:v>=370, bridge:v>=371, repeatAccents:v>=372,
+          lockPairs:v>=373, pulsePairs:v>=374, fixedPulse:v>=375, mixedPulse:v>=378,
+          stableEdges:v>=380 && l>=6, completePhrases:v>=380);
+        if(v==390){
+            string detail=CandidateRankerPlan.Refine(n,times,l,c);
+            return "v3.9 "+result.Substring(result.IndexOf(' ')+1)+" | "+detail;
+        }
+        if(v!=400)return result;
+        int moved=GravityPlan.Apply(n,l,c);
+        return "Gravity "+result.Substring(result.IndexOf(' ')+1)+" | 重力归位 "+moved;
       case 260: return Legacy(n,l,c,out merged,out conflicts,out tails);
       case 270:
       {

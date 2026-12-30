@@ -119,7 +119,8 @@ namespace LaneReaderV2
 
         // A half-speed landing can otherwise steal the last finger from a
         // fast roll. Use full alternating groups and preserve both neighbours.
-        private static void FitPulseBridges(IList<Note> notes,List<Cluster> rows,int lanes,bool outer)
+        private static void FitPulseBridges(IList<Note> notes,List<Cluster> rows,int lanes,bool outer,
+                                            bool fixLanding,double recovery)
         {
             if(lanes<6)return;
             for(int a=2;a+8<rows.Count;a++){
@@ -210,6 +211,21 @@ namespace LaneReaderV2
                 for(j=0;j<count;j++){
                     int ix=rows[a+j].StartIdx;
                     Note n=notes[ix];n.Lane=plan[j];notes[ix]=n;
+                }
+                // A refitted roll can leave the second finger of an old sweep
+                // isolated. Only reset it when this is a single between two
+                // opposite-hand taps and the index has time to recover.
+                if(fixLanding && landing>=b+2 && rows[b+1].NoteCount==1 &&
+                   (plan[count-1]>=lanes/2)!=exit && (notes[rows[b+1].StartIdx].Lane>=lanes/2)!=exit){
+                    int ix=rows[b].StartIdx;
+                    Note n=notes[ix];
+                    int key=KeyLayout.SlotToLane(exit,1,lanes);
+                    bool safe=n.Lane==KeyLayout.SlotToLane(exit,2,lanes) && !n.MidSpin;
+                    for(int q=b-1;safe && q>=0 && rows[b].Time-rows[q].Time+.00045<recovery;q--)
+                        if(Uses(notes,rows[q],key) || rows[q].HasHoldHead)safe=false;
+                    for(int q=b+1;safe && q<rows.Count && rows[q].Time-rows[b].Time+.00045<recovery;q++)
+                        if(Uses(notes,rows[q],key) || rows[q].HasHoldTail)safe=false;
+                    if(safe){n.Lane=key;notes[ix]=n;}
                 }
                 a=b;
             }

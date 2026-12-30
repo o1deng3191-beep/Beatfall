@@ -94,7 +94,7 @@ namespace LaneReaderV2
             double sixKeyRollMaxBpm,
             bool outerRoll,
             bool holdSupport,
-            Settings cfgForLabels)
+            Settings cfgForLabels, bool stableEdges=false)
         {
             int lanes = KeyLayout.NormalizeLaneCount(laneCount);
             int maxHandKeys = lanes / 2;
@@ -149,6 +149,30 @@ namespace LaneReaderV2
 
             List<Cluster> clusters = BuildClusters(notes, isHoldTail, holdSupport, beatsPerBar, sec1HChord, sec2K, strictDominantChord && downshiftLowKey && (cfgForLabels == null || cfgForLabels.MergeRollMs>0) ? maxHandKeys : 0);
             int cCount = clusters.Count;
+            // At 9+ minutes Unity float timestamps vary by ~61us. Do not let
+            // the first two-index pulse extend the preceding half-step roll.
+            // Only the grouping intervals are snapped, never the hit clocks.
+            if(stableEdges){
+                double eps=Math.Min(.000075,sec2K*.0009);
+                for(int i=0;i+1<cCount;){
+                    if(!(Math.Abs(clusters[i].DtNext-sec2K)<=eps)){i++;continue;}
+                    int a=i;
+                    while(i+1<cCount && Math.Abs(clusters[i].DtNext-sec2K)<=eps)i++;
+                    // Snap complete runs at the boundary of a sustained double-speed
+                    // roll, including the pickup on the other side of the boundary.
+                    bool before=a>=6,after=i+6<cCount;
+                    for(int j=0;j<6;j++){
+                        if(before && Math.Abs(clusters[a-1-j].DtNext*2-sec2K)>.001)before=false;
+                        if(after && Math.Abs(clusters[i+j].DtNext*2-sec2K)>.001)after=false;
+                    }
+                    if(!before && !after)continue;
+                    for(int j=a;j<i;j++){
+                        Cluster x=clusters[j],y=clusters[j+1];
+                        x.DtNext=y.DtPrev=sec2K;
+                        clusters[j]=x; clusters[j+1]=y;
+                    }
+                }
+            }
 
             // 第一步：识别经典题型与高速轮指分段
             int[] segKind = ClassifySegments(
@@ -385,7 +409,7 @@ namespace LaneReaderV2
                 RefineTransitions(notes, clusters, segKind, lanes, domRight, outerRoll, sec2K, sec4K, sec6K);
             if(downshiftLowKey && strictDominantChord && beatPriority && (cfgForLabels==null || cfgForLabels.MergeRollMs>0)){
                 StabilizePulses(notes,clusters,segKind,lanes,domRight,sec2K);
-                FitPulseBridges(notes,clusters,lanes,outerRoll);
+                FitPulseBridges(notes,clusters,lanes,outerRoll,stableEdges,sec1K);
                 FitDoubleBursts(notes,clusters,lanes,domRight,outerRoll);
             }
             if(downshiftLowKey)LimitIndexRuns(notes,clusters,lanes,sec2K,outerRoll);

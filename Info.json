@@ -2,7 +2,7 @@
   "Id": "LaneReaderV2",
   "DisplayName": "落拍 · Beatfall (4K/6K/8K)",
   "Author": "老家伙易大山",
-  "Version": "3.7.6",
+  "Version": "3.9.1",
   "AssemblyName": "LaneReaderV2.dll",
   "EntryMethod": "LaneReaderV2.Plugin.Load",
   "HomePage": "https://space.bilibili.com/372127245"

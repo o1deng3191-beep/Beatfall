@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace LaneReaderV2 {
@@ -68,6 +68,48 @@ namespace LaneReaderV2 {
             }
             return count;
         }
+        // The last variation inserts a straight bridge before the burst and
+        // lands on half-speed taps instead of the earlier syncopated exit.
+        static readonly double[] Break={0,2,4,5,6,7,8,10,12};
+        static readonly double[] Landing={0,2,4,6,8,10,12,13,14};
+        public static int Finale(IList<Note> n,double[] t,int lanes,Settings c){
+            if(!c.DownshiftLowKey || !c.BeatPriority || c.FingeringPreset==1 ||
+               c.TripletStyle!=0 || c.SingleTapMaxBpm<=0 || c.TwoKeyAltMaxBpm<=0)return 0;
+            int count=0;
+            for(int a=1;a+24<t.Length;a++){
+                double p=(t[a+12]-t[a])/12;
+                if(!Grid(p,c) || !Near(t[a+1]-t[a],p/2))continue;
+                int i=a;
+                while(i+12<t.Length && Near(t[i+12]-t[i],12*p) && Match(t,i,p,Pickup))i+=12;
+                if(i-a<24 || !Match(t,i,p,Break))continue;
+                var keys=new List<int>();
+                int start=a;
+                // The incoming index stream and the pickup must share phase.
+                while(start>1 && Near(t[start]-t[start-1],p))start--;
+                if(start>1 && t[start]-t[start-1]<1.5*p)continue;
+                for(int k=start;k<a;k++)keys.Add(((a-k)&1)==0?1:-1);
+                for(int k=a;k<i;k+=12){
+                    Roll(keys,c); Roll(keys,c);
+                    keys.AddRange(new[]{1,-1,1,-1,1,-1});
+                }
+                keys.AddRange(new[]{1,-1,1,-1,1,-1,1,-1});
+                i+=Break.Length-1;
+                int burst=0;
+                while(i+3<t.Length && Near(t[i+1]-t[i],p/2) &&
+                      Near(t[i+2]-t[i],p) && Near(t[i+3]-t[i],2*p)){
+                    Roll(keys,c);i+=3;burst++;
+                }
+                if(burst<3 || !Match(t,i,p,Landing))continue;
+                int end=i+Landing.Length;
+                while(end<t.Length && Near(t[end]-t[end-1],p))end++;
+                if(end<t.Length && t[end]-t[end-1]<1.5*p)continue;
+                for(int k=i;k<end;k++)keys.Add(((k-i)&1)==0?1:-1);
+                if(!Commit(n,t,start,keys,c.OuterRoll?1.5*p:2*p,lanes,c))continue;
+                count++;a=end-1;
+            }
+            return count;
+        }
+
         static readonly double[] Pickup={0,.5,1,2,2.5,3,4,5,6,7,8,10};
         static readonly double[] Exit={0,2,3,4,6};
         static bool Match(double[] t,int a,double p,double[] pattern){

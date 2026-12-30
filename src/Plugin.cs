@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -185,7 +185,7 @@ namespace LaneReaderV2
             catch(Exception ex) { Logger.Log("Optional Chinese UI: " + ex.Message); }
             OverlayWatchdog.Install();
             LegacySuppressor.SuppressIfActive();
-            Logger.Log("落拍 · Beatfall v3.7.6 (4K/6K/8K) ready");
+            Logger.Log("落拍 · Beatfall v3.9.1 (4K/6K/8K) ready");
             return true;
         }
 
@@ -232,6 +232,7 @@ namespace LaneReaderV2
 
         private static bool OnUnload(UnityModManager.ModEntry modEntry)
         {
+            DemoStop("模组卸载");
             Chart.Reset();
             _planFingerprint = "";
             ReleaseLineMaterial();
@@ -317,11 +318,11 @@ namespace LaneReaderV2
             if (!_guiLogged)
             {
                 _guiLogged = true;
-                Logger.Log("3.7.6 settings panel drawing");
+                Logger.Log("3.9.1 settings panel drawing");
             }
 
             GUILayout.BeginVertical();
-            L("落拍 · Beatfall  ·  3.7.6  /  老家伙易大山");
+            L("落拍 · Beatfall  ·  3.9.0  /  老家伙易大山");
             L("LaneReader 三改版  ·  支持 4K、6K、8K 自动判轨、手序规划与下落显示");
             GUILayout.BeginHorizontal();
             if (Btn("三改主页", GUILayout.Width(148f))) Application.OpenURL(HomePage);
@@ -619,13 +620,25 @@ namespace LaneReaderV2
                     if (Cfg.FingeringMode != (int)FingeringMethod.AdoFalling)
                     {
                         GUILayout.BeginHorizontal();
-                        L("轮指方向", GUILayout.Width(LabelWidth));
+                        L(Cfg.FingeringMode==3 && Cfg.PlannerRevision==400 ? "基础轮指方向" : "轮指方向", GUILayout.Width(LabelWidth));
                         if (Btn(RollDirectionLabel(previewLanes, Cfg.OuterRoll), GUILayout.Width(250f)))
                         {
                             Cfg.OuterRoll = !Cfg.OuterRoll;
                             _planFingerprint = "";
                         }
                         GUILayout.EndHorizontal();
+                        if(Cfg.FingeringMode==3 && Cfg.PlannerRevision==400){
+                            GUILayout.BeginHorizontal();
+                            L("连续轮指（6K / 8K）",GUILayout.Width(LabelWidth));
+                            string sweep=Cfg.SweepDirection==1?"顺轮（左 → 右）":
+                                Cfg.SweepDirection==2?"逆轮（右 → 左）":"跟随基础方向";
+                            if(Btn(sweep,GUILayout.Width(250f))){
+                                Cfg.SweepDirection=(Cfg.SweepDirection+1)%3;
+                                _planFingerprint="";
+                            }
+                            GUILayout.EndHorizontal();
+                            L("顺轮和逆轮只影响连续 3+3、4+4。单点、双押和 4K 保留基础方向。");
+                        }
                     }
 
                     if (Cfg.FingeringMode == (int)FingeringMethod.TimeReset)
@@ -924,6 +937,8 @@ namespace LaneReaderV2
                     }
                 }
             }
+
+            DemoMenu();
 
             if (Section("其它", ref _showOther))
             {
@@ -1249,6 +1264,7 @@ namespace LaneReaderV2
         internal static void Tick()
         {
             if (Cfg == null) return;
+            DemoControls();
             if (Cfg.Enabled)
             {
                 LegacySuppressor.SuppressIfActive();
@@ -1284,7 +1300,7 @@ namespace LaneReaderV2
                 _suppressed = suppressed;
                 Logger.Log(suppressed ? ("overlay suppressed: Enabled=" + Cfg.Enabled + " hidden=" + _hidden) : "overlay resumed");
             }
-            if (suppressed) return;
+            if (suppressed) { DemoStop("已关闭落拍显示"); return; }
 
             bool shouldLog = Cfg.DebugLog && Time.unscaledTime >= _nextLogAt;
             if (shouldLog)
@@ -1296,6 +1312,7 @@ namespace LaneReaderV2
             bool frozen = Chart.IsFrozen();
             if (!Chart.Ready)
             {
+                DemoStop("未加载谱面");
                 if (shouldLog && Chart.Diagnostic != _idleDiag)
                 {
                     _idleDiag = Chart.Diagnostic;
@@ -1335,7 +1352,7 @@ namespace LaneReaderV2
             }
 
             string fp = string.Format(CultureInfo.InvariantCulture,
-                "{0}|{1}|{2}|{3}|{4}|{5:F0}|{6:F0}|{7:F0}|{8:F0}|{9:F0}|{10:F1}|{11:F1}|{12:F1}|{13:F1}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}|{22}|{23}|{24}|{25}",
+                "{0}|{1}|{2}|{3}|{4}|{5:F0}|{6:F0}|{7:F0}|{8:F0}|{9:F0}|{10:F1}|{11:F1}|{12:F1}|{13:F1}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}|{22}|{23}|{24}|{25}|{26}",
                 Chart.Generation,
                 Cfg.KeyMode,
                 Cfg.AutoMinOverloads,
@@ -1359,13 +1376,14 @@ namespace LaneReaderV2
                 Cfg.TripletStyle,
                 Cfg.GallopStyle,
                 Cfg.BeatsPerBar, Cfg.RhythmPairMode,
-                Cfg.PlannerRevision, Cfg.PlannerRevision>=342 && Cfg.RhythmPairMode!=0 && NormalPairSpeed());
+                Cfg.PlannerRevision, Cfg.PlannerRevision>=342 && Cfg.RhythmPairMode!=0 && NormalPairSpeed(), Cfg.SweepDirection);
 
             if (fp != _planFingerprint)
             {
                 _planFingerprint = fp;
                 ReplanChart(newChartLoaded);
             }
+            DemoTick();
         }
 
         private static void ReplanChart(bool toastOnAutoUpgrade)

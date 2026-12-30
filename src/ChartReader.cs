@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -49,7 +49,7 @@ namespace LaneReaderV2
         private FieldInfo _ctrlCurrentState;
         private FieldInfo _ctrlCurrentSeqId;
 
-        private FieldInfo _editorInstance;
+        private FieldInfo _editorInstance, _editorSelectedFloor;
         private PropertyInfo _editorPlayMode;
         private PropertyInfo _editorPausedInPlay;
 
@@ -94,6 +94,8 @@ namespace LaneReaderV2
         public string StateName => CurrentState();
         public int Generation => _generation;
         public bool ClockFrozen => !double.IsNaN(_frozenAt);
+        public bool IsEditorAvailable => HasEditor();
+        public int RunStartSeqId => _runStartSeqId;
 
         public double SongPosition()
         {
@@ -233,6 +235,7 @@ namespace LaneReaderV2
                 if (type5 != null)
                 {
                     _editorInstance = type5.GetField("instance", Any);
+                    _editorSelectedFloor = type5.GetField("selectedFloorCached", Any);
                     _editorPlayMode = type5.GetProperty("playMode", Any);
                     _editorPausedInPlay = type5.GetProperty("pausedInPlayMode", Any);
                 }
@@ -464,6 +467,17 @@ namespace LaneReaderV2
                 // On a scrub the controller may still point far ahead of
                 // the new playhead. Do not suppress future notes by stale ID.
                 if(EditorPlaying()){
+                    // Play caches the starting floor before clearing the selection.
+                    // During the count-in audio precedes it and currentSeqID may be zero.
+                    if (_editorSelectedFloor != null && _notes.Count > 0) {
+                        try {
+                            object value = _editorSelectedFloor.GetValue(ReadStatic(_editorInstance));
+                            if (value is int && (int)value > 0 && (int)value <= _notes[_notes.Count-1].SeqId) {
+                                _runStartSeqId = (int)value;
+                                return;
+                            }
+                        } catch (Exception) { /* Fall back to the playhead on incompatible game versions. */ }
+                    }
                     int lo=1,hi=_notes.Count;
                     while(lo<hi){
                         int mid=lo+(hi-lo)/2;
