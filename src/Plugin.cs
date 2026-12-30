@@ -185,7 +185,7 @@ namespace LaneReaderV2
             catch(Exception ex) { Logger.Log("Optional Chinese UI: " + ex.Message); }
             OverlayWatchdog.Install();
             LegacySuppressor.SuppressIfActive();
-            Logger.Log("落拍 · Beatfall v3.7.4 (4K/6K/8K) ready");
+            Logger.Log("落拍 · Beatfall v3.7.6 (4K/6K/8K) ready");
             return true;
         }
 
@@ -317,11 +317,11 @@ namespace LaneReaderV2
             if (!_guiLogged)
             {
                 _guiLogged = true;
-                Logger.Log("3.7.4 settings panel drawing");
+                Logger.Log("3.7.6 settings panel drawing");
             }
 
             GUILayout.BeginVertical();
-            L("落拍 · Beatfall  ·  3.7.4  /  老家伙易大山");
+            L("落拍 · Beatfall  ·  3.7.6  /  老家伙易大山");
             L("LaneReader 三改版  ·  支持 4K、6K、8K 自动判轨、手序规划与下落显示");
             GUILayout.BeginHorizontal();
             if (Btn("三改主页", GUILayout.Width(148f))) Application.OpenURL(HomePage);
@@ -339,6 +339,12 @@ namespace LaneReaderV2
                 GUILayout.EndHorizontal();
             }
             CheckOriginalModConflict();
+            GUILayout.BeginHorizontal();
+            L("轨道显示", GUILayout.Width(LabelWidth));
+            L(!Cfg.Enabled?"未启用":_hidden?"已隐藏":Chart.LevelStanding()?"已显示":"已开启，等待试玩");
+            if(Btn("恢复轨道显示",GUILayout.Width(155f)))SetOverlayVisible(true);
+            L("显示 / 隐藏  "+Cfg.Key);
+            GUILayout.EndHorizontal();
 
             int previewLanes = ResolveActiveLanes();
             GUILayout.BeginHorizontal();
@@ -1229,6 +1235,17 @@ namespace LaneReaderV2
             return keys[0];
         }
 
+        private static int _lastToggleFrame=-1;
+        private static void SetOverlayVisible(bool visible){
+            _hidden=!visible;
+            if(visible){
+                Cfg.Enabled=true;
+                Chart.ResetRenderClock();
+                ShowToast("落拍已显示");
+            }
+            Logger.Log("overlay " + (_hidden ? "hidden" : "shown"));
+        }
+
         internal static void Tick()
         {
             if (Cfg == null) return;
@@ -1247,10 +1264,10 @@ namespace LaneReaderV2
                 _spinAngle = 0f;
             }
 
-            if (Input.GetKeyDown(Cfg.Key))
+            if (Cfg.Enabled && Input.GetKeyDown(Cfg.Key) && _lastToggleFrame!=Time.frameCount)
             {
-                _hidden = !_hidden;
-                Logger.Log("overlay " + (_hidden ? "hidden" : "shown"));
+                _lastToggleFrame=Time.frameCount;
+                SetOverlayVisible(_hidden);
             }
 
             if (Cfg.CycleKeyModeHotkey > 0 && Input.GetKeyDown(Cfg.ModeSwitchKey))
@@ -1563,7 +1580,7 @@ namespace LaneReaderV2
 
         private static bool NotesVisible(bool frame)
         {
-            return frame && Chart.TimelineLive() && Chart.SongRunning();
+            return frame && Chart.TimelineLive() && (Chart.EditorPlaying() || Chart.SongRunning());
         }
 
         internal static void Draw()

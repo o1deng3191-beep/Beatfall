@@ -94,7 +94,7 @@ namespace LaneReaderV2 {
         }
 
         public static string Run(IList<Note> n,double[] t,int lanes,Settings c,bool preserve,bool normal,
-                                 out int merged,out int conflicts,out int tails,out int pairs,bool useGrid=false,bool localRuns=false,bool bridge=false,bool repeatAccents=false,bool lockPairs=false,bool pulsePairs=false){
+                                 out int merged,out int conflicts,out int tails,out int pairs,bool useGrid=false,bool localRuns=false,bool bridge=false,bool repeatAccents=false,bool lockPairs=false,bool pulsePairs=false,bool fixedPulse=false){
             merged=0;
             string grid=useGrid?PulseGrid.TryPlan(n,t,lanes,c,out merged):null;
             if(grid!=null){
@@ -115,8 +115,9 @@ namespace LaneReaderV2 {
             if(repeatAccents)RepeatedAccents.Apply(n,t,lanes,c);
             if(lockPairs)HandPairs.Apply(n,lanes,c);
             int stable=pulsePairs?PulsePairs.Apply(n,t,lanes,c):0;
+            int phrases=fixedPulse?FixedPulse.Apply(n,t,lanes,c):0;
             int doubles=SetSpacing(n,t);
-            return (pulsePairs?"v3.7.4 ":lockPairs?"v3.7.3 ":repeatAccents?"v3.7.2 ":bridge?"v3.7.1 ":localRuns?"v3.7.0 ":useGrid?"v3.6.1 ":"v3.6.0 ")+lanes+"K | 同排附加音 "+doubles+" | 3+2 转 3+3 "+patterns+(stable>0?" | 定拍单双 "+stable:"");
+            return (fixedPulse?"v3.7.5 ":pulsePairs?"v3.7.4 ":lockPairs?"v3.7.3 ":repeatAccents?"v3.7.2 ":bridge?"v3.7.1 ":localRuns?"v3.7.0 ":useGrid?"v3.6.1 ":"v3.6.0 ")+lanes+"K | 同排附加音 "+doubles+" | 3+2 转 3+3 "+patterns+(stable>0?" | 定拍单双 "+stable:"")+(phrases>0?" | 固定拍头 "+phrases:"");
         }
         // The old 300 ms pop could paint three previous rows on the judgement
         // line. Both notes of a chord must fade together, before the next row.

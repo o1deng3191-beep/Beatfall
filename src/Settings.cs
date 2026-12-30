@@ -14,7 +14,7 @@ namespace LaneReaderV2
     {
         public bool Enabled = true;
         public int ToggleKey = 289; // F8
-        public int ConfigVersion = 14;
+        public int ConfigVersion = 15;
 
         // ---- v2.2 冰与火正统指法与多轨（4K/6K/8K）核心配置 ----
         /// <summary>
@@ -207,7 +207,7 @@ namespace LaneReaderV2
         public float MaxHardResistBpm = 760f;
         public float ResetMs = 170f;
         public float MergeRollMs = 18f;
-        public int PlannerRevision = 374;
+        public int PlannerRevision = 375;
         public int RhythmPairMode = 1;
         public bool OuterRoll = true;
 
@@ -360,6 +360,10 @@ namespace LaneReaderV2
                 if(settings.ConfigVersion<14){
                     if(settings.PlannerRevision==373)settings.PlannerRevision=374;
                     settings.ConfigVersion=14;
+                }
+                if(settings.ConfigVersion<15){
+                    if(settings.PlannerRevision==374)settings.PlannerRevision=375;
+                    settings.ConfigVersion=15;
                 }
                 if(text.IndexOf("\"InvertedNoteOpacity\"",StringComparison.Ordinal)<0)
                     settings.InvertedNoteOpacity=1f;

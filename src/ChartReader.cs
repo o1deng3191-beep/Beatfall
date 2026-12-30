@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -76,6 +76,11 @@ namespace LaneReaderV2
         private bool _displayTimeValid;
         private int _runStartSeqId = -1;
         private bool _sawRunEnd;
+        private bool _editorWasRunning;
+        private bool HasEditor(){
+            object editor=ReadStatic(_editorInstance);
+            return editor!=null && !editor.Equals(null);
+        }
         private double[] _tileBpm = new double[0];
         private int _tileBpmKnown;
 
@@ -317,6 +322,9 @@ namespace LaneReaderV2
 
         public bool IsFrozen()
         {
+            // During editor playback the controller can still report Fail2
+            // from the previous attempt, even as the conductor advances.
+            if (HasEditor()) return !EditorPlaying();
             object obj = ReadStatic(_ctrlInstance);
             if (obj != null && _ctrlPaused != null)
             {
@@ -399,9 +407,9 @@ namespace LaneReaderV2
                 }
             }
             string text = ((num5 >= 0) ? string.Format("#{0} in {1:F3}s", num5, _notes[num5].HitTime - num) : "none ahead");
-            return string.Format("t={0:F3}s raw={1:F3}s win={2:F3}s onscreen={3} {4} frozen={5} | seq={6} drawable={7}/{8} | state={9} song={10} live={11} frame={12} notes={13}",
+            return string.Format("t={0:F3}s raw={1:F3}s win={2:F3}s onscreen={3} {4} frozen={5} | seq={6} drawable={7}/{8} | state={9} song={10} live={11} frame={12} notes={13} editorPlay={14}",
                 num, SongPosition(), num2, num3, text, frozen, CurrentSeqId(), num4, _notes.Count,
-                CurrentState(), SongRunning() ? 1 : 0, TimelineLive() ? 1 : 0, frame ? 1 : 0, notes ? 1 : 0);
+                CurrentState(), SongRunning() ? 1 : 0, TimelineLive() ? 1 : 0, frame ? 1 : 0, notes ? 1 : 0, EditorPlaying()?1:0);
         }
 
         public double DrawTime()
@@ -453,6 +461,17 @@ namespace LaneReaderV2
             else if (_runStartSeqId < 0)
             {
                 int num = CurrentSeqId();
+                // On a scrub the controller may still point far ahead of
+                // the new playhead. Do not suppress future notes by stale ID.
+                if(EditorPlaying()){
+                    int lo=1,hi=_notes.Count;
+                    while(lo<hi){
+                        int mid=lo+(hi-lo)/2;
+                        if(_notes[mid].HitTime<RenderTime()-.001)lo=mid+1;
+                        else hi=mid;
+                    }
+                    num=lo>1?_notes[lo-1].SeqId:0;
+                }
                 if (num >= 0)
                 {
                     _runStartSeqId = num;
@@ -484,13 +503,10 @@ namespace LaneReaderV2
 
         public bool LevelStanding()
         {
+            if (HasEditor()) return EditorPlaying();
             if (RunEnded())
             {
                 return false;
-            }
-            if (EditorPlaying())
-            {
-                return true;
             }
             string text = CurrentState();
             for (int i = 0; i < StandingStates.Length; i++)
@@ -512,10 +528,10 @@ namespace LaneReaderV2
             return false;
         }
 
-        private bool EditorPlaying()
+        public bool EditorPlaying()
         {
             object obj = ReadStatic(_editorInstance);
-            if (obj == null)
+            if (obj == null || obj.Equals(null))
             {
                 return false;
             }
@@ -543,12 +559,14 @@ namespace LaneReaderV2
 
         public bool RunEnded()
         {
+            if (HasEditor()) return false;
             string text = CurrentState();
             return text == "Fail" || text == "Fail2" || text == "Won";
         }
 
         public bool RunRestarted()
         {
+            if (HasEditor()){_sawRunEnd=false;return false;}
             string text = CurrentState();
             if (text.Length == 0)
             {
@@ -580,6 +598,8 @@ namespace LaneReaderV2
         public void ResetRenderClock()
         {
             _cleared.Clear();
+            _displayTimeValid=false;
+            _editorWasRunning=false;
             _frozenAt = double.NaN;
             _previousRaw = double.NaN;
             _clockMoved = false;
@@ -589,6 +609,10 @@ namespace LaneReaderV2
         public double AdvanceRenderClock(bool frozen)
         {
             double num = SongPosition();
+            bool editor=EditorPlaying();
+            if(editor && (!_editorWasRunning || num < _previousRaw-.025))
+                ResetRenderClock();
+            _editorWasRunning=editor;
             if (!frozen && !double.IsNaN(_frozenAt))
             {
                 _frozenAt = double.NaN;

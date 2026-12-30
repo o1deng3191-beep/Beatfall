@@ -11,8 +11,8 @@ namespace LaneReaderV2 {
       bool preserve=c.DownshiftLowKey && c.FingeringPreset!=1;
       pairs=0;
       switch(v){
-      case 374: case 373: case 372: case 371: case 370: case 361: case 360:
-        return PrecisePlan.Run(n,times,l,c,preserve,normal,out merged,out conflicts,out tails,out pairs,v>=361,v>=370,v>=371,v>=372,v>=373,v==374);
+      case 375: case 374: case 373: case 372: case 371: case 370: case 361: case 360:
+        return PrecisePlan.Run(n,times,l,c,preserve,normal,out merged,out conflicts,out tails,out pairs,v>=361,v>=370,v>=371,v>=372,v>=373,v>=374,v==375);
       case 260: return Legacy(n,l,c,out merged,out conflicts,out tails);
       case 270:
       {

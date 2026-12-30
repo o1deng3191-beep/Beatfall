@@ -11,7 +11,7 @@
 击中轨道光效	Hit lighting
 击打光效强度	Impact intensity
 连击面板缩放	Combo panel scale
-落拍 · Beatfall  ·  3.7.4  /  老家伙易大山	落拍 · Beatfall  ·  3.7.4  /  老家伙易大山
+落拍 · Beatfall  ·  3.7.6  /  老家伙易大山	落拍 · Beatfall  ·  3.7.6  /  老家伙易大山
 LaneReader 三改版  ·  支持 4K、6K、8K 自动判轨、手序规划与下落显示	LaneReader third revision  /  4K, 6K and 8K detection, fingering and falling notes
 版本沿革	Credits
 第一版  ·  下落读谱框架与随机排键	First version: falling notes and random assignments
